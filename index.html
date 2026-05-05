@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shenlong Flower Assistant</title>
+    <meta
+        name="description"
+        content="Dashboard tinh de quan ly Knowledge, Actions, loi nhuan bo hoa va prompt cau hinh cho Shenlong Flower Assistant."
+    >
+    <link rel="preconnect" href="https://images.unsplash.com">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-shell">
+        <header class="hero">
+            <div class="hero-content">
+                <div class="hero-main">
+                    <p class="eyebrow">Shenlong Flower Assistant</p>
+                    <h1>Trung tam dieu phoi Knowledge & Actions cho shop hoa</h1>
+                    <p class="hero-text">
+                        Quan ly tai lieu can tai len GPT, ke hoach Action API, gia von bo hoa va prompt van hanh trong mot noi.
+                    </p>
+                </div>
+
+                <div class="hero-side">
+                    <span>Lan cap nhat gan nhat</span>
+                    <strong id="last-updated">Dang tai</strong>
+                    <small id="data-footprint">0 muc du lieu</small>
+                </div>
+            </div>
+
+            <div class="hero-actions" aria-label="Cong cu du lieu">
+                <button id="seed-data-btn" class="btn btn-primary" type="button">Tai du lieu mau</button>
+                <button id="download-md-btn" class="btn" type="button">Xuat Markdown</button>
+                <button id="download-json-btn" class="btn" type="button">Xuat JSON</button>
+                <button id="reset-data-btn" class="btn btn-danger" type="button">Xoa du lieu</button>
+            </div>
+        </header>
+
+        <div id="notice" class="notice" aria-live="polite"></div>
+
+        <main>
+            <section class="summary-grid" aria-label="Tong quan">
+                <article class="summary-card">
+                    <span>Knowledge san sang</span>
+                    <strong id="knowledge-score">0%</strong>
+                    <small id="knowledge-meta">0 tai lieu</small>
+                </article>
+                <article class="summary-card">
+                    <span>Actions san sang</span>
+                    <strong id="action-score">0%</strong>
+                    <small id="action-meta">0 ket noi</small>
+                </article>
+                <article class="summary-card">
+                    <span>Loi nhuan bo hoa</span>
+                    <strong id="profit-score">Chua co</strong>
+                    <small id="profit-meta">Hay them chi phi</small>
+                </article>
+                <article class="summary-card">
+                    <span>Can ra soat</span>
+                    <strong id="review-count">0</strong>
+                    <small>Tai lieu hoac Action can cap nhat</small>
+                </article>
+            </section>
+
+            <section class="strategy-band">
+                <div>
+                    <p class="section-kicker">Huong uu tien</p>
+                    <h2>Bat dau voi Knowledge, them Actions khi quy trinh da on dinh</h2>
+                </div>
+                <p>
+                    Shop nho nen dua bang gia, combo, mau bai dang va quy trinh giao hang vao Knowledge truoc.
+                    Actions phu hop khi can lay don hang, ton kho, thoi tiet hoac bao cao tu he thong ngoai.
+                </p>
+            </section>
+
+            <section class="panel" id="knowledge-section">
+                <div class="panel-heading">
+                    <div>
+                        <p class="section-kicker">Knowledge</p>
+                        <h2>Thu vien tai lieu cho GPT</h2>
+                    </div>
+                    <span id="knowledge-freshness" class="status-pill">Dang tinh</span>
+                </div>
+
+                <form id="knowledge-form" class="form-grid">
+                    <label>
+                        <span>Ten tai lieu</span>
+                        <input id="knowledge-title" type="text" placeholder="Bang gia hoa nhap thang 5" required>
+                    </label>
+                    <label>
+                        <span>Nhom</span>
+                        <select id="knowledge-category" required>
+                            <option value="Bang gia">Bang gia</option>
+                            <option value="Combo">Combo</option>
+                            <option value="Hoa theo mua">Hoa theo mua</option>
+                            <option value="Mau bai dang">Mau bai dang</option>
+                            <option value="Quy trinh">Quy trinh</option>
+                            <option value="Nha cung cap">Nha cung cap</option>
+                            <option value="Bao cao">Bao cao</option>
+                        </select>
+                    </label>
+                    <label>
+                        <span>Chu ky cap nhat</span>
+                        <select id="knowledge-cadence" required>
+                            <option value="Hang ngay">Hang ngay</option>
+                            <option value="Hang tuan">Hang tuan</option>
+                            <option value="Hang thang">Hang thang</option>
+                            <option value="Theo mua">Theo mua</option>
+                            <option value="Khi co thay doi">Khi co thay doi</option>
+                        </select>
+                    </label>
+                    <label>
+                        <span>Trang thai</span>
+                        <select id="knowledge-status" required>
+                            <option value="current">Da cap nhat</option>
+                            <option value="review">Can ra soat</option>
+                        </select>
+                    </label>
+                    <button class="btn btn-primary form-button" type="submit">Them tai lieu</button>
+                </form>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Ten tai lieu</th>
+                                <th>Nhom</th>
+                                <th>Chu ky</th>
+                                <th>Trang thai</th>
+                                <th>Cap nhat</th>
+                                <th>Thao tac</th>
+                            </tr>
+                        </thead>
+                        <tbody id="knowledge-table-body"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="panel" id="action-section">
+                <div class="panel-heading">
+                    <div>
+                        <p class="section-kicker">Actions</p>
+                        <h2>Lo trinh ket noi API</h2>
+                    </div>
+                    <span class="status-pill">Can dev/API truoc khi bat</span>
+                </div>
+
+                <form id="action-form" class="form-grid action-form">
+                    <label>
+                        <span>Ten Action</span>
+                        <input id="action-name" type="text" placeholder="Doc ton kho tu Google Sheets" required>
+                    </label>
+                    <label>
+                        <span>He thong</span>
+                        <input id="action-system" type="text" placeholder="Google Sheets, POS, CRM" required>
+                    </label>
+                    <label>
+                        <span>Muc dich</span>
+                        <input id="action-purpose" type="text" placeholder="Lay ton kho moi nhat theo san pham" required>
+                    </label>
+                    <label>
+                        <span>Trang thai</span>
+                        <select id="action-status" required>
+                            <option value="planned">Du kien</option>
+                            <option value="draft">Dang thiet ke</option>
+                            <option value="ready">San sang test</option>
+                            <option value="live">Dang chay</option>
+                        </select>
+                    </label>
+                    <button class="btn btn-primary form-button" type="submit">Them Action</button>
+                </form>
+
+                <div id="action-list" class="action-list"></div>
+            </section>
+
+            <section class="panel" id="profit-section">
+                <div class="panel-heading">
+                    <div>
+                        <p class="section-kicker">Profit guard</p>
+                        <h2>Kiem tra gia ban bo hoa</h2>
+                    </div>
+                    <span id="profit-status" class="status-pill">Chua co du lieu</span>
+                </div>
+
+                <div class="profit-layout">
+                    <form id="bouquet-settings-form" class="settings-form">
+                        <label>
+                            <span>Ten bo/combo</span>
+                            <input id="bouquet-name" type="text" placeholder="Bo hoa sinh nhat tone hong">
+                        </label>
+                        <label>
+                            <span>Gia ban du kien</span>
+                            <input id="bouquet-sale-price" type="number" min="0" step="1000" placeholder="450000">
+                        </label>
+                        <label>
+                            <span>Bien loi nhuan muc tieu (%)</span>
+                            <input id="bouquet-target-margin" type="number" min="1" max="95" step="1" placeholder="35">
+                        </label>
+                    </form>
+
+                    <div class="profit-numbers">
+                        <div>
+                            <span>Tong gia von</span>
+                            <strong id="bouquet-cost">0 d</strong>
+                        </div>
+                        <div>
+                            <span>Loi nhuan</span>
+                            <strong id="bouquet-profit">0 d</strong>
+                        </div>
+                        <div>
+                            <span>Bien loi nhuan</span>
+                            <strong id="bouquet-margin">0%</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <form id="component-form" class="form-grid component-form">
+                    <label>
+                        <span>Nguyen lieu / chi phi</span>
+                        <input id="component-name" type="text" placeholder="Hoa hong Ecuador" required>
+                    </label>
+                    <label>
+                        <span>Gia von don vi</span>
+                        <input id="component-cost" type="number" min="0" step="1000" placeholder="35000" required>
+                    </label>
+                    <label>
+                        <span>So luong</span>
+                        <input id="component-quantity" type="number" min="0.1" step="0.1" placeholder="6" required>
+                    </label>
+                    <button class="btn btn-primary form-button" type="submit">Them chi phi</button>
+                    <button id="clear-components-btn" class="btn form-button" type="button">Xoa bang chi phi</button>
+                </form>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Hang muc</th>
+                                <th>Gia von don vi</th>
+                                <th>So luong</th>
+                                <th>Thanh tien</th>
+                                <th>Thao tac</th>
+                            </tr>
+                        </thead>
+                        <tbody id="component-table-body"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="panel" id="builder-section">
+                <div class="panel-heading">
+                    <div>
+                        <p class="section-kicker">Prompt builder</p>
+                        <h2>Ban cau hinh GPT co the copy</h2>
+                    </div>
+                    <button id="copy-prompt-btn" class="btn btn-primary" type="button">Copy prompt</button>
+                </div>
+
+                <div class="builder-grid">
+                    <label>
+                        <span>Instructions cho GPT</span>
+                        <textarea id="prompt-output" rows="16" readonly></textarea>
+                    </label>
+                    <div class="builder-side">
+                        <article>
+                            <h3>Knowledge nen tai len</h3>
+                            <ul id="upload-list"></ul>
+                        </article>
+                        <article>
+                            <h3>Action uu tien</h3>
+                            <ol id="priority-actions"></ol>
+                        </article>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel compact-panel">
+                <div class="panel-heading">
+                    <div>
+                        <p class="section-kicker">Change log</p>
+                        <h2>Nhat ky cap nhat</h2>
+                    </div>
+                </div>
+                <ol id="change-log" class="change-log"></ol>
+            </section>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

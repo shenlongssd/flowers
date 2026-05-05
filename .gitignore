@@ -1,0 +1,9 @@
+bin/
+*.class
+.env
+.env.*
+node_modules/
+.tmp-chrome/
+.tmp-chrome-mobile/
+.DS_Store
+Thumbs.db
